@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if weather %}{{ weather.place }} · {% endif %}Weather</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: linear-gradient(160deg, #4a90e2, #8ec5fc); min-height: 100vh; color: #102a43; }
+    main { max-width: 680px; margin: 0 auto; padding: 1.5rem; }
+    h1 { color: #fff; }
+    form { display: flex; gap: .5rem; }
+    input { flex: 1; padding: .7rem; border-radius: 10px; border: 0; font-size: 1rem; }
+    button { padding: .7rem 1.2rem; border: 0; border-radius: 10px; background: #102a43; color: #fff; font-size: 1rem; }
+    .card { background: rgb(255 255 255 / .92); border-radius: 16px; padding: 1rem 1.2rem; margin: 1rem 0; }
+    .now { display: flex; align-items: center; gap: 1rem; }
+    .now .icon { font-size: 4rem; }
+    .now .temp { font-size: 3rem; font-weight: 700; }
+    .days { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: .5rem; text-align: center; }
+    .muted { color: #52606d; }
+    .chips a { display: inline-block; background: rgb(255 255 255 / .8); padding: .3rem .7rem; border-radius: 99px; margin: .2rem; color: #102a43; text-decoration: none; }
+    .error { background: #ffe3e3; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Weather</h1>
+  <form method="get">
+    <input name="q" value="{{ query }}" placeholder="Search a city, e.g. Sheffield" aria-label="City" required>
+    <button>Search</button>
+  </form>
+
+  {% if recent %}
+    <p class="chips">{% for r in recent %}<a href="?lat={{ r.latitude }}&lon={{ r.longitude }}&tz={{ r.timezone|urlencode }}&name={{ r.label|urlencode }}">{{ r.label }}</a>{% endfor %}</p>
+  {% endif %}
+
+  {% if error %}<div class="card error">{{ error }}</div>{% endif %}
+
+  {% if choices %}
+    <div class="card">
+      <p>Which one did you mean?</p>
+      <ul>{% for p in choices %}
+        <li><a href="?lat={{ p.latitude }}&lon={{ p.longitude }}&tz={{ p.timezone|urlencode }}&name={{ p.label|urlencode }}">{{ p.label }}</a></li>
+      {% endfor %}</ul>
+    </div>
+  {% endif %}
+
+  {% if weather %}
+    <div class="card">
+      <h2>{{ weather.place }}</h2>
+      <div class="now">
+        <span class="icon">{{ weather.now.icon }}</span>
+        <span class="temp">{{ weather.now.temp }}°C</span>
+        <div>
+          <div>{{ weather.now.summary }}</div>
+          <div class="muted">Feels like {{ weather.now.feels_like }}°C · Humidity {{ weather.now.humidity }}% · Wind {{ weather.now.wind }} km/h</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Next 7 days</h3>
+      <div class="days">
+        {% for d in weather.days %}
+          <div>
+            <div class="muted">{{ d.weekday }}</div>
+            <div style="font-size:1.8rem">{{ d.icon }}</div>
+            <div><strong>{{ d.high }}°</strong> / {{ d.low }}°</div>
+            <div class="muted">💧 {{ d.rain_chance }}%</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+  <p class="muted">Weather data by <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
+</main>
+</body>
+</html>
